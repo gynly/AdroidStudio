@@ -629,17 +629,49 @@ class NewFileAction(context: Context, override val order: Int) :
       name: String,
       content: String,
   ): Boolean {
-    if (name.length !in 1..40 || name.startsWith("/")) {
+    // Spck-style create by path: typing app/com/fb/file.js creates every
+    // missing folder automatically. Folders that already exist at exactly
+    // the typed path are reused (only the file is added, no duplicates).
+    val segments =
+        name.replace('\\', '/').split('/').map { it.trim() }.filter { it.isNotEmpty() }
+    if (segments.isEmpty() || segments.any { it == "." || it == ".." }) {
       flashError(R.string.msg_invalid_name)
       return false
     }
 
-    val newFile = File(directory, name)
+    val newFile = File(directory, segments.joinToString(File.separator))
+    // Stay inside the selected directory.
+    if (!newFile.canonicalPath.startsWith(directory.canonicalPath + File.separator)) {
+      flashError(R.string.msg_invalid_name)
+      return false
+    }
     if (newFile.exists()) {
+      // Already there: open it instead of erroring (Spck behavior).
+      if (newFile.isFile) {
+        notifyFileCreated(newFile, context)
+        flashSuccess(R.string.msg_file_created)
+        requestFileListing()
+        return true
+      }
       flashError(R.string.msg_file_exists)
       return false
     }
-    if (!FileIOUtils.writeFileFromString(newFile, content)) {
+    // Create missing parent folders; existing ones are reused as-is.
+    newFile.parentFile?.let { parent ->
+      if (!parent.exists() && !parent.mkdirs()) {
+        flashError(R.string.msg_file_creation_failed)
+        return false
+      }
+    }
+    // Auto-fill the package line for new Kotlin/Java files under java/ or kotlin/.
+    val effectiveContent =
+        if (content.isBlank() &&
+            (newFile.extension == "kt" || newFile.extension == "java")) {
+          packageLineFor(newFile) ?: content
+        } else {
+          content
+        }
+    if (!FileIOUtils.writeFileFromString(newFile, effectiveContent)) {
       flashError(R.string.msg_file_creation_failed)
       return false
     }
@@ -647,16 +679,25 @@ class NewFileAction(context: Context, override val order: Int) :
     notifyFileCreated(newFile, context)
     // TODO Notify language servers about file created event
     flashSuccess(R.string.msg_file_created)
-    if (node != null) {
+    if (node != null && newFile.parentFile == directory) {
       val newNode = TreeNode(newFile)
       newNode.viewHolder = FileTreeViewHolder(context)
       node.addChild(newNode)
       requestExpandNode(node)
     } else {
+      // Nested path: refresh so the whole new folder chain shows in the tree.
       requestFileListing()
     }
 
     return true
+  }
+
+  private fun packageLineFor(file: File): String? {
+    val parts = file.parentFile?.path?.split(File.separator) ?: return null
+    val marker = parts.indexOfLast { it == "java" || it == "kotlin" }
+    if (marker < 0 || marker == parts.lastIndex) return null
+    val pkg = parts.subList(marker + 1, parts.size).joinToString(".")
+    return if (pkg.isBlank()) null else "package $pkg\n\n"
   }
 
   private fun notifyFileCreated(file: File, context: Context) {

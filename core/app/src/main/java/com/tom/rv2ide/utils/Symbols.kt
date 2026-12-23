@@ -39,8 +39,34 @@ object Symbols {
     }
   }
 
+  // Spck-style editor commands, shown first in the symbol row above the
+  // keyboard. The commit text is a marker the adapter intercepts.
+  val commandSymbols: List<Symbol> =
+      listOf(
+          CommandSymbol("↩", CMD_UNDO),
+          CommandSymbol("↪", CMD_REDO),
+          CommandSymbol("⧉", CMD_COPY),
+          CommandSymbol("✂", CMD_CUT),
+          CommandSymbol("⎘", CMD_PASTE),
+      )
+
+  const val CMD_UNDO = "\u0000undo"
+  const val CMD_REDO = "\u0000redo"
+  const val CMD_COPY = "\u0000copy"
+  const val CMD_CUT = "\u0000cut"
+  const val CMD_PASTE = "\u0000paste"
+
+  private class CommandSymbol(label: String, private val command: String) : Symbol(label) {
+    override val commit: String
+      get() = command
+
+    override val offset: Int
+      get() = 0
+  }
+
   private val javaSymbols by lazy {
-    listOf(
+    commandSymbols +
+        listOf(
         TabSymbol(),
         Symbol("{", "{}"),
         Symbol("}"),
@@ -63,11 +89,12 @@ object Symbols {
         Symbol("?"),
         Symbol(":"),
         Symbol("_"),
-    )
+        )
   }
 
   private val xmlSymbols by lazy {
-    listOf(
+    commandSymbols +
+        listOf(
         TabSymbol(),
         Symbol("<", "<>"),
         Symbol(">"),
@@ -92,11 +119,12 @@ object Symbols {
         Symbol("}"),
         Symbol("_"),
         Symbol("-"),
-    )
+        )
   }
 
   val plainTextSymbols by lazy {
-    listOf(
+    commandSymbols +
+        listOf(
         TabSymbol(),
         Symbol("{", "{}"),
         Symbol("}"),
@@ -119,7 +147,7 @@ object Symbols {
         Symbol("`"),
         Symbol(":"),
         Symbol("_"),
-    )
+        )
   }
 
   private class TabSymbol : Symbol("↹") {

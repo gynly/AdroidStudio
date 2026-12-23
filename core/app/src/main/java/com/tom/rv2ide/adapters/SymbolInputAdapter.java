@@ -106,6 +106,31 @@ public class SymbolInputAdapter extends RecyclerView.Adapter<SymbolInputAdapter.
   }
 
   void insertSymbol(String text, int selectionOffset) {
+    // Spck-style editor commands (undo / redo / copy / cut / paste).
+    // Paste works with no selection, straight from the clipboard.
+    if (text != null && text.startsWith("\u0000")) {
+      switch (text) {
+        case "\u0000undo":
+          if (editor.canUndo()) editor.undo();
+          break;
+        case "\u0000redo":
+          if (editor.canRedo()) editor.redo();
+          break;
+        case "\u0000copy":
+          editor.copyText();
+          break;
+        case "\u0000cut":
+          editor.cutText();
+          break;
+        case "\u0000paste":
+          editor.pasteText();
+          break;
+        default:
+          break;
+      }
+      return;
+    }
+
     if (selectionOffset < 0 || selectionOffset > text.length()) {
       return;
     }
