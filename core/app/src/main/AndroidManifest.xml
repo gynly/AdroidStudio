@@ -75,6 +75,7 @@
       android:launchMode="singleTop"
       android:name=".activities.editor.EditorActivityKt" />
     <activity android:name=".activities.PreferencesActivity" />
+    <activity android:name=".preview.ComposePreviewActivity" android:exported="false" />
     <activity android:name=".activities.AboutActivity" />
     <activity android:name=".activities.ContributorsActivity" />
     <activity android:name=".activities.IDEConfigurations" />
