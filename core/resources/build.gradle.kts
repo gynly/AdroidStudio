@@ -1,3 +1,4 @@
+import java.net.URI
 /*
  *  This file is part of AndroidIDE.
  *
@@ -50,7 +51,7 @@ val downloadGaynlyFonts by tasks.registering {
     fonts.forEach { (name, url) ->
       val target = File(fontDir, name)
       if (!target.exists() || target.length() == 0L) {
-        java.net.URI(url).toURL().openStream().use { input ->
+        URI(url).toURL().openStream().use { input ->
           target.outputStream().use { input.copyTo(it) }
         }
       }
