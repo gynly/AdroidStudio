@@ -34,3 +34,27 @@ dependencies {
   implementation(libs.androidx.splashscreen)
   implementation(libs.google.material)
 }
+// gaynly fonts (Orbitron headings, Rajdhani body) are fetched at build time
+// so the font binaries never need to be committed.
+val downloadGaynlyFonts by tasks.registering {
+  val fontDir = layout.projectDirectory.dir("src/main/res/font").asFile
+  val fonts = mapOf(
+      "orbitron.ttf" to "https://github.com/google/fonts/raw/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+      "rajdhani_regular.ttf" to "https://github.com/google/fonts/raw/main/ofl/rajdhani/Rajdhani-Regular.ttf",
+      "rajdhani_medium.ttf" to "https://github.com/google/fonts/raw/main/ofl/rajdhani/Rajdhani-Medium.ttf",
+      "rajdhani_semibold.ttf" to "https://github.com/google/fonts/raw/main/ofl/rajdhani/Rajdhani-SemiBold.ttf",
+  )
+  outputs.files(fonts.keys.map { File(fontDir, it) })
+  doLast {
+    fontDir.mkdirs()
+    fonts.forEach { (name, url) ->
+      val target = File(fontDir, name)
+      if (!target.exists() || target.length() == 0L) {
+        java.net.URI(url).toURL().openStream().use { input ->
+          target.outputStream().use { input.copyTo(it) }
+        }
+      }
+    }
+  }
+}
+tasks.named("preBuild") { dependsOn(downloadGaynlyFonts) }
