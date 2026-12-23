@@ -57,7 +57,7 @@ public final class LogSender extends ILogSender.Stub implements ServiceConnectio
     public static final String PACKAGE_UNKNOWN = "<unknown-package-name>";
 
     /** AndroidIDE's package name. */
-    public static final String PACKAGE_ANDROIDIDE = "com.gynly.androidstudio";
+    public static final String PACKAGE_ANDROIDIDE = "com.tom.rv2ide";
 
     LogSender() {
         this.senderId = UUID.randomUUID().toString();
