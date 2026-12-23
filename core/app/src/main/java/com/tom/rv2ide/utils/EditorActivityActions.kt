@@ -50,6 +50,7 @@ import com.tom.rv2ide.actions.filetree.NewFileAction
 import com.tom.rv2ide.actions.filetree.NewFolderAction
 import com.tom.rv2ide.actions.filetree.OpenWithAction
 import com.tom.rv2ide.actions.filetree.RenameAction
+import com.tom.rv2ide.actions.filetree.RenamePackageAction
 import com.tom.rv2ide.actions.text.RedoAction
 import com.tom.rv2ide.actions.text.UndoAction
 
@@ -109,6 +110,7 @@ class EditorActivityActions {
       registry.registerAction(NewFolderAction(context, order++))
       registry.registerAction(OpenWithAction(context, order++))
       registry.registerAction(RenameAction(context, order++))
+      registry.registerAction(RenamePackageAction(context, order++))
     }
 
     @JvmStatic
