@@ -305,3 +305,16 @@ dependencies {
   compileOnly(projects.tooling.impl)
   
 }
+
+// CI fix: mergeExtDex* expects these intermediate dirs to exist, but the
+// workflow created them at a hardcoded old repo path. Create them here so
+// the build works in any checkout location.
+listOf(
+    "build/intermediates/external_file_lib_dex_archives/debug/desugarDebugFileDependencies",
+    "build/intermediates/external_file_lib_dex_archives/release/desugarReleaseFileDependencies",
+    "build/intermediates/l8_art_profile/release/l8DexDesugarLibRelease",
+).forEach { layout.projectDirectory.dir(it).asFile.mkdirs() }
+layout.projectDirectory
+    .file("build/intermediates/l8_art_profile/release/l8DexDesugarLibRelease/baseline-prof.txt")
+    .asFile
+    .apply { if (!exists()) createNewFile() }
