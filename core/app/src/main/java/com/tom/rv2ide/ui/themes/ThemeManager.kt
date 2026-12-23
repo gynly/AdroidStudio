@@ -55,6 +55,10 @@ class ThemeManager : IThemeManager {
 
   /** Get the currently selected theme. */
   override fun getCurrentTheme(): IDETheme {
-    return GeneralPreferences.selectedTheme?.let { IDETheme.valueOf(it) } ?: IDETheme.DEFAULT
+    // Fall back to the default theme instead of crashing on launch when the
+    // saved theme name is unknown (e.g. a theme was renamed or removed).
+    return GeneralPreferences.selectedTheme?.let {
+      runCatching { IDETheme.valueOf(it) }.getOrDefault(IDETheme.DEFAULT)
+    } ?: IDETheme.DEFAULT
   }
 }

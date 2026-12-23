@@ -637,10 +637,16 @@ open class EditorHandlerActivity : ProjectHandlerActivity(), IEditorHandler {
 
   private fun notifyFilesUnsaved(unsavedEditors: List<CodeEditorView?>, invokeAfter: Runnable) {
     if (isDestroying) {
-      // Do not show unsaved files dialog if the activity is being destroyed
-      // TODO Use a service to save files and to avoid file content loss
+      // Do not show the unsaved files dialog if the activity is being
+      // destroyed. Save synchronously instead of silently discarding the
+      // user's edits (previously they were marked unmodified and lost).
       for (editor in unsavedEditors) {
-        editor?.markUnmodified()
+        if (editor == null) continue
+        val saved = runCatching { doSaveFile(editor) }.getOrDefault(false)
+        if (!saved) {
+          log.error("Failed to save unsaved file on destroy: {}", editor.file?.absolutePath)
+          editor.markUnmodified()
+        }
       }
       invokeAfter.run()
       return

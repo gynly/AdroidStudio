@@ -90,7 +90,7 @@ open class ApiVersionsParser {
 
   private fun consumeStartElement(event: StartElement) {
     when (event.name.localPart) {
-      TAG_API -> apiVersion = event.getAttributeByName(QName("version")).value.toInt()
+      TAG_API -> apiVersion = event.getAttributeByName(QName("version")).value.toApiVersionInt()
       TAG_CLASS -> consumeClass(event)
       TAG_FIELD -> consumeMember(event, TAG_FIELD)
       TAG_METHOD -> consumeMember(event, TAG_METHOD)
@@ -175,11 +175,9 @@ open class ApiVersionsParser {
         toDoubleOrNull()
             ?: throw NumberFormatException("Not a valid API version integer: \"$this\"")
 
-    check(asDouble == Math.floor(asDouble)) {
-      "Expected API version attribute to be a whole number, but got: \"$this\""
-    }
-
-    return asDouble.toInt()
+    // Minor API levels such as "36.1" map to their major level (36); the
+    // minor part does not change which symbols exist for our purposes.
+    return Math.floor(asDouble).toInt()
   }
 
   private fun StartElement.parseAttrs(): Pair<String, Int> {
