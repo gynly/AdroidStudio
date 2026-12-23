@@ -53,7 +53,7 @@ tasks.create("generateBuildInfo") {
       comment = "//",
       candidates =
       arrayOf(
-        "PACKAGE_NAME" to BuildConfig.packageName,
+        "PACKAGE_NAME" to "com.gynly.androidstudio",
         // "MVN_GROUP_ID" to BuildConfig.packageName,
         "MVN_GROUP_ID" to "io.github.mohammed-baqer-null",
 
