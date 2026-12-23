@@ -111,3 +111,7 @@ build.log
 external/logwire/build
 external/atc/build
 external/acsprovider/build
+# Our signing key must never be committed
+signing/androidstudio.jks
+*.jks
+*.keystore

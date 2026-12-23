@@ -76,18 +76,21 @@ android {
   experimentalProperties["android.experimental.enableGlobalSynthetics"] = true
   
 
+  // Our own signing key (never committed): place signing/androidstudio.jks
+  // locally or decode it from the KEYSTORE_BASE64 secret in CI. Without it,
+  // builds fall back to the debug key so CI still produces an installable APK.
+  val ownKeyStore = file("${rootProject.projectDir}/signing/androidstudio.jks")
+  val hasOwnKey = ownKeyStore.exists()
   signingConfigs {
       create("custom") {
-          val keyStorePath = "${rootProject.projectDir}/signing/signing-key.jks"
-          val keyStoreFile = file(keyStorePath)
-          
-          val signing_storePassword = System.getProperty("SIGNING_STORE_PASSWORD") ?: ""
-          val signing_keyPassword = System.getProperty("SIGNING_KEY_PASSWORD") ?: ""
-                    
-          storeFile = keyStoreFile
-          storePassword = signing_storePassword
-          keyAlias = "androidcs"
-          keyPassword = signing_keyPassword
+          if (hasOwnKey) {
+              storeFile = ownKeyStore
+              storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                  ?: System.getProperty("SIGNING_STORE_PASSWORD") ?: ""
+              keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "androidstudio"
+              keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                  ?: System.getProperty("SIGNING_KEY_PASSWORD") ?: ""
+          }
       }
   }
 
@@ -100,12 +103,12 @@ android {
 
   buildTypes {
     debug {
-      signingConfig = signingConfigs.getByName("custom")
+      if (hasOwnKey) signingConfig = signingConfigs.getByName("custom")
     }
 
     release {
       isShrinkResources = false
-      signingConfig = signingConfigs.getByName("custom")
+      if (hasOwnKey) signingConfig = signingConfigs.getByName("custom")
     }
   }
   
@@ -305,3 +308,16 @@ dependencies {
   compileOnly(projects.tooling.impl)
   
 }
+
+// CI fix: mergeExtDex* expects these intermediate dirs to exist, but the
+// workflow created them at a hardcoded old repo path. Create them here so
+// the build works in any checkout location.
+listOf(
+    "build/intermediates/external_file_lib_dex_archives/debug/desugarDebugFileDependencies",
+    "build/intermediates/external_file_lib_dex_archives/release/desugarReleaseFileDependencies",
+    "build/intermediates/l8_art_profile/release/l8DexDesugarLibRelease",
+).forEach { layout.projectDirectory.dir(it).asFile.mkdirs() }
+layout.projectDirectory
+    .file("build/intermediates/l8_art_profile/release/l8DexDesugarLibRelease/baseline-prof.txt")
+    .asFile
+    .apply { if (!exists()) createNewFile() }
