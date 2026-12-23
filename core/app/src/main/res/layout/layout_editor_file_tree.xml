@@ -42,30 +42,6 @@
             android:layout_centerVertical="true"  
             app:icon="@drawable/ic_settings_filled" />  
   
-        <!-- Spck Files bottom bar -->
-    <LinearLayout
-        android:id="@+id/files_bottom_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:orientation="horizontal">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/newFileButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="New File"
-            android:textSize="13sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/newFolderButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="New Folder"
-            android:textSize="13sp" />
-    </LinearLayout>
 
 </RelativeLayout>  
   
