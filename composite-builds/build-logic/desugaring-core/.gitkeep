@@ -1,0 +1,2 @@
+# Placeholder so Gradle project :desugaring-core always exists in CI checkouts.
+# The workflow previously created this dir at a hardcoded old repo path.
