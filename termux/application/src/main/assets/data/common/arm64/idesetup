@@ -17,6 +17,12 @@ while [ $# -gt 0 ]; do
     *) shift;;
   esac
 done
+# Bootstrap binaries were compiled for the old prefix; bind ours onto it via proot
+OLD_PREFIX=/data/data/com.tom.rv2ide/files/usr
+if [ -z "$ANDROIDSTUDIO_PROOT" ] && [ -x "$PREFIX/bin/proot" ]; then
+  export ANDROIDSTUDIO_PROOT=1
+  exec "$PREFIX/bin/proot" -b "$PREFIX:$OLD_PREFIX" -b "$HOME_DIR:/data/data/com.tom.rv2ide/files/home" /system/bin/sh "$0" "$@"
+fi
 echo "AndroidStudio setup"
 echo "PREFIX=$PREFIX"
 mkdir -p "$INSTALL_DIR/android-sdk"
