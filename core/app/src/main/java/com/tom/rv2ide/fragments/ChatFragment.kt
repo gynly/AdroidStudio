@@ -70,7 +70,11 @@ class ChatFragment : Fragment() {
     private var lastMonitoredFile: File? = null
     private var isSettingUpCompletion = false
     
-    private val userRootProject = getProjectRoot().absolutePath.toString()
+    // Resolved lazily and safely: reading the project root in a property
+    // initializer crashed fragment restoration when no project was open yet
+    // (ProjectManager throws if the project path has not been set).
+    private val userRootProject: String
+        get() = runCatching { getProjectRoot().absolutePath }.getOrDefault("")
     
     private val sharedPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         if (key == "code_completion_enabled") {
