@@ -24,13 +24,13 @@ if [ -z "$ANDROIDSTUDIO_PROOT" ] && [ -x "$PREFIX/bin/proot" ]; then
   exec "$PREFIX/bin/proot" -b "$PREFIX:$OLD_PREFIX" -b "$HOME_DIR:/data/data/com.tom.rv2ide/files/home" /system/bin/sh "$0" "$@"
 fi
 echo "AndroidStudio setup"
-echo "PREFIX=$PREFIX"
+echo "PREFIX=$PREFIX proot=$(ls $PREFIX/bin/proot 2>/dev/null || echo none)"
 mkdir -p "$INSTALL_DIR/android-sdk"
 if [ -x "$PREFIX/bin/apt-get" ]; then
-  apt-get update -y || true
-  apt-get install -y "openjdk-$JDK" curl wget unzip || apt-get install -y openjdk-21 curl wget unzip || true
-  [ "$GIT" = "1" ] && apt-get install -y git || true
-  [ "$SSH" = "1" ] && apt-get install -y openssh || true
+  apt-get -o Dir::Etc="$PREFIX/etc/apt" -o Dir::State="$PREFIX/var/lib/apt" -o Dir::Cache="$PREFIX/var/cache/apt" update -y || true
+  apt-get -o Dir::Etc="$PREFIX/etc/apt" -o Dir::State="$PREFIX/var/lib/apt" -o Dir::Cache="$PREFIX/var/cache/apt" install -y "openjdk-$JDK" curl wget unzip || apt-get -o Dir::Etc="$PREFIX/etc/apt" -o Dir::State="$PREFIX/var/lib/apt" -o Dir::Cache="$PREFIX/var/cache/apt" install -y openjdk-21 curl wget unzip || true
+  [ "$GIT" = "1" ] && apt-get -o Dir::Etc="$PREFIX/etc/apt" -o Dir::State="$PREFIX/var/lib/apt" -o Dir::Cache="$PREFIX/var/cache/apt" install -y git || true
+  [ "$SSH" = "1" ] && apt-get -o Dir::Etc="$PREFIX/etc/apt" -o Dir::State="$PREFIX/var/lib/apt" -o Dir::Cache="$PREFIX/var/cache/apt" install -y openssh || true
 fi
 if [ -n "$SDK" ] && [ -x "$PREFIX/bin/sdkmanager" ]; then
   yes | sdkmanager --sdk_root="$INSTALL_DIR/android-sdk" "platform-tools" "platforms;android-35" "build-tools;$SDK" || true
