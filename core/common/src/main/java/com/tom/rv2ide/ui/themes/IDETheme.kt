@@ -32,40 +32,16 @@ enum class IDETheme(
     @StringRes val title: Int,
 ) {
 
-  /** Blue Wave theme. */
-  BLUE_WAVE(
-      R.style.Theme_AndroidIDE_BlueWave,
-      R.style.Theme_AndroidIDE_BlueWave_Dark,
-      R.string.theme_blue_wave,
-  ),
-
-  /** Sunny Glow theme. */
-  SUNNY_GLOW(
-      R.style.Theme_AndroidIDE_SunnyGlow,
-      R.style.Theme_AndroidIDE_SunnyGlow_Dark,
-      R.string.theme_sunny_glow,
-  ),
-
-  /** Greenish theme. */
-  GREENISH(
-      R.style.Theme_AndroidIDE_Greenish,
-      R.style.Theme_AndroidIDE_Greenish_Dark,
-      R.string.theme_greenish,
-  ),
-
-  /** VSCode theme. */
-  VSCODE(
-      R.style.Theme_AndroidIDE_VSCode,
-      R.style.Theme_AndroidIDE_VSCode_Dark,
-      R.string.theme_vscode,
-  ),
-
-  /** Material You theme. */
-  MATERIAL_YOU(-1, -1, R.string.theme_material_you);
+  /** Gray Glass Teal: the single AndroidStudio theme (gray / white / teal). */
+  GRAY_GLASS_TEAL(
+      R.style.Theme_AndroidIDE_GrayGlassTeal,
+      R.style.Theme_AndroidIDE_GrayGlassTeal_Dark,
+      R.string.theme_gray_glass_teal,
+  );
 
   companion object {
 
     /** The default theme. */
-    val DEFAULT = SUNNY_GLOW
+    val DEFAULT = GRAY_GLASS_TEAL
   }
 }

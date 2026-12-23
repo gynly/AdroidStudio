@@ -32,16 +32,11 @@ import com.tom.rv2ide.utils.isSystemInDarkMode
 class ThemeManager : IThemeManager {
 
   /**
-   * Apply the current theme to the given activity. Does nothing if theme is set to
-   * [Material You][IDETheme.MATERIAL_YOU].
+   * Apply the current theme to the given activity.
    */
   override fun applyTheme(activity: Activity) {
 
     val theme = getCurrentTheme()
-    if (theme == IDETheme.MATERIAL_YOU) {
-      // No need to apply Material You theme
-      return
-    }
 
     val style =
         if (activity.isSystemInDarkMode()) {

@@ -125,9 +125,7 @@ class IDEApplication : TermuxApplication() {
 
     AppCompatDelegate.setDefaultNightMode(GeneralPreferences.uiMode)
 
-    if (IThemeManager.getInstance().getCurrentTheme() == IDETheme.MATERIAL_YOU) {
-      DynamicColors.applyToActivitiesIfAvailable(this)
-    }
+    // Single Gray Glass Teal theme: no Material You dynamic colors.
 
     EditorColorScheme.setDefault(SchemeAndroidIDE.newInstance(null))
 
