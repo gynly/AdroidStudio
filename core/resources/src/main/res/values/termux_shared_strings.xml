@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  ~  This file is part of AndroidIDE.
+  ~  This file is part of AndroidStudio.
   ~
-  ~  AndroidIDE is free software: you can redistribute it and/or modify
+  ~  AndroidStudio is free software: you can redistribute it and/or modify
   ~  it under the terms of the GNU General Public License as published by
   ~  the Free Software Foundation, either version 3 of the License, or
   ~  (at your option) any later version.
   ~
-  ~  AndroidIDE is distributed in the hope that it will be useful,
+  ~  AndroidStudio is distributed in the hope that it will be useful,
   ~  but WITHOUT ANY WARRANTY; without even the implied warranty of
   ~  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
   ~  GNU General Public License for more details.
   ~
   ~  You should have received a copy of the GNU General Public License
-  ~   along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
+  ~   along with AndroidStudio.  If not, see <https://www.gnu.org/licenses/>.
   -->
 
 <resources>
@@ -90,12 +90,12 @@
         on GitHub or other official termux community forums **will likely be automatically closed/deleted** and may
         even result in **temporary or permanent** ban. Check %1$s/wiki/Hacking for details.</string>
 
-  <string name="msg_termux_app_required_by_app">The AndroidIDE is required by the %1$s app to run termux commands.</string>
-  <string name="error_termux_app_package_context_not_accessible">The AndroidIDE app (package context) is not accessible.</string>
-  <string name="error_termux_prefix_dir_path_not_accessible">The AndroidIDE app $PREFIX directory is not accessible by the %1$s app.
-        This may be because you have not installed or setup AndroidIDE app or
-    AndroidIDE app and %1$s app both have different APK signatures because you have managed to install both apps from different sources.
-        It may also be because AndroidIDE $PREFIX directory \"/data/data/com.tom.rv2ide/files/usr\" does not exist or does not have read,
+  <string name="msg_termux_app_required_by_app">The AndroidStudio is required by the %1$s app to run termux commands.</string>
+  <string name="error_termux_app_package_context_not_accessible">The AndroidStudio app (package context) is not accessible.</string>
+  <string name="error_termux_prefix_dir_path_not_accessible">The AndroidStudio app $PREFIX directory is not accessible by the %1$s app.
+        This may be because you have not installed or setup AndroidStudio app or
+    AndroidStudio app and %1$s app both have different APK signatures because you have managed to install both apps from different sources.
+        It may also be because AndroidStudio $PREFIX directory \"/data/data/com.tom.rv2ide/files/usr\" does not exist or does not have read,
         write and execute permissions.</string>
 
 
