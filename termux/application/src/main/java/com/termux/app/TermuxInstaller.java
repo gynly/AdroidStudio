@@ -164,7 +164,11 @@ public final class TermuxInstaller {
                                     String[] parts = line.split("←");
                                     if (parts.length != 2)
                                         throw new RuntimeException("Malformed symlink line: " + line);
-                                    String oldPath = parts[0];
+                                    // Bootstrap was built for the old package; rewrite its
+                                    // absolute symlink targets to our prefix.
+                                    String oldPath = parts[0]
+                                        .replace("/data/data/com.tom.rv2ide/files/usr", TERMUX_PREFIX_DIR_PATH)
+                                        .replace("com.tom.rv2ide", "com.gynly.androidstudio");
                                     String newPath = TERMUX_STAGING_PREFIX_DIR_PATH + "/" + parts[1];
                                     symlinks.add(Pair.create(oldPath, newPath));
 
