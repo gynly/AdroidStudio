@@ -93,6 +93,42 @@ class FileTreeFragment :
     binding?.projectSettings?.setOnClickListener {
         DialogProjectSettings(requireContext()).show()
     }
+    binding?.newFileButton?.setOnClickListener { showCreateDialog(isFolder = false) }
+    binding?.newFolderButton?.setOnClickListener { showCreateDialog(isFolder = true) }
+  }
+
+  /** Spck bottom bar: create file/folder by path, folders auto-created. */
+  private fun showCreateDialog(isFolder: Boolean) {
+    val input = android.widget.EditText(requireContext()).apply {
+      hint = if (isFolder) "app/com/fb" else "app/com/fb/file.kt"
+    }
+    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        .setTitle(if (isFolder) "New Folder" else "New File")
+        .setMessage("Type a path — missing folders are created automatically.")
+        .setView(input)
+        .setPositiveButton("Create") { _, _ ->
+          val segments = input.text.toString().split('/', '\\')
+              .map { it.trim() }.filter { it.isNotEmpty() }
+          if (segments.isEmpty() || segments.any { it == "." || it == ".." }) {
+            android.widget.Toast.makeText(
+                requireContext(), "Enter a valid path", android.widget.Toast.LENGTH_SHORT).show()
+            return@setPositiveButton
+          }
+          val root = File(IProjectManager.getInstance().projectDirPath)
+          val target = segments.fold(root) { dir, segment -> File(dir, segment) }
+          if (!target.canonicalPath.startsWith(root.canonicalPath)) {
+            return@setPositiveButton
+          }
+          if (isFolder) {
+            target.mkdirs()
+          } else {
+            target.parentFile?.mkdirs()
+            if (!target.exists()) target.createNewFile()
+          }
+          listProjectFiles()
+        }
+        .setNegativeButton("Cancel", null)
+        .show()
   }
 
   override fun onDestroyView() {
