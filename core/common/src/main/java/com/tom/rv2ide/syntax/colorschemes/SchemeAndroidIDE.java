@@ -124,66 +124,66 @@ public class SchemeAndroidIDE extends EditorColorScheme {
     // Apply default colors
     super.applyDefault();
 
-    // Apply Dracula theme colors
-    setColor(WHOLE_BACKGROUND, 0xff282a36);
-    setColor(LINE_NUMBER_BACKGROUND, 0xff282a36);
-    setColor(MATCHED_TEXT_BACKGROUND, 0xffff79c6);
-    setColor(SELECTED_TEXT_BACKGROUND, 0xff44475a);
+    // Apply Gray Glass Teal colors (gray / white / teal, no purple)
+    setColor(WHOLE_BACKGROUND, 0xff141a1e);
+    setColor(LINE_NUMBER_BACKGROUND, 0xff141a1e);
+    setColor(MATCHED_TEXT_BACKGROUND, 0xff2dd4bf);
+    setColor(SELECTED_TEXT_BACKGROUND, 0xff202a31);
     setColor(LINE_DIVIDER, Color.TRANSPARENT);
-    setColor(LINE_NUMBER, 0xff6272a4);
-    setColor(LINE_NUMBER_CURRENT, 0xfff8f8f2);
-    setColor(LINE_NUMBER_PANEL, 0xff21222c);
-    setColor(LINE_NUMBER_PANEL_TEXT, 0xfff8f8f2);
-    setColor(TEXT_NORMAL, 0xfff8f8f2);
-    setColor(TEXT_SELECTED, 0xfff8f8f2);
-    setColor(SELECTION_INSERT, 0xffff79c6);
-    setColor(SELECTION_HANDLE, 0xffff79c6);
-    setColor(CURRENT_LINE, 0xff44475a);
-    setColor(UNDERLINE, 0xfff8f8f2);
-    setColor(SCROLL_BAR_THUMB, 0xff6272a4);
-    setColor(SCROLL_BAR_THUMB_PRESSED, 0xffff79c6);
-    setColor(SCROLL_BAR_TRACK, 0xff44475a);
-    setColor(BLOCK_LINE, 0xff6272a4);
-    setColor(BLOCK_LINE_CURRENT, 0xfff8f8f2);
-    setColor(COMPLETION_WND_BACKGROUND, 0xff44475a);
-    setColor(COMPLETION_WND_CORNER, 0xff6272a4);
-    setColor(NON_PRINTABLE_CHAR, 0xff6272a4);
+    setColor(LINE_NUMBER, 0xff6e7d86);
+    setColor(LINE_NUMBER_CURRENT, 0xfff2f5f6);
+    setColor(LINE_NUMBER_PANEL, 0xff1a2228);
+    setColor(LINE_NUMBER_PANEL_TEXT, 0xfff2f5f6);
+    setColor(TEXT_NORMAL, 0xfff2f5f6);
+    setColor(TEXT_SELECTED, 0xfff2f5f6);
+    setColor(SELECTION_INSERT, 0xff2dd4bf);
+    setColor(SELECTION_HANDLE, 0xff2dd4bf);
+    setColor(CURRENT_LINE, 0xff202a31);
+    setColor(UNDERLINE, 0xfff2f5f6);
+    setColor(SCROLL_BAR_THUMB, 0xff6e7d86);
+    setColor(SCROLL_BAR_THUMB_PRESSED, 0xff2dd4bf);
+    setColor(SCROLL_BAR_TRACK, 0xff202a31);
+    setColor(BLOCK_LINE, 0xff6e7d86);
+    setColor(BLOCK_LINE_CURRENT, 0xfff2f5f6);
+    setColor(COMPLETION_WND_BACKGROUND, 0xff202a31);
+    setColor(COMPLETION_WND_CORNER, 0xff6e7d86);
+    setColor(NON_PRINTABLE_CHAR, 0xff6e7d86);
     
-    setColor(KEYWORD, 0xffff79c6);
-    setColor(OPERATOR, 0xffff79c6);
-    setColor(LITERAL, 0xfff1fa8c);
-    setColor(TYPE_NAME, 0xff8be9fd);
-    setColor(ANNOTATION, 0xffff79c6);
-    setColor(FIELD, 0xff50fa7b);
+    setColor(KEYWORD, 0xff2dd4bf);
+    setColor(OPERATOR, 0xff2dd4bf);
+    setColor(LITERAL, 0xff5eead4);
+    setColor(TYPE_NAME, 0xff99f6e4);
+    setColor(ANNOTATION, 0xff2dd4bf);
+    setColor(FIELD, 0xff14b8a6);
 
-    setColor(XML_TAG, 0xffff79c6);
+    setColor(XML_TAG, 0xff2dd4bf);
 
     setColor(LOG_TEXT_ERROR, 0xffff5555);
-    setColor(LOG_TEXT_WARNING, 0xfff1fa8c);
-    setColor(LOG_TEXT_INFO, 0xff50fa7b);
-    setColor(LOG_TEXT_DEBUG, 0xff8be9fd);
-    setColor(LOG_TEXT_VERBOSE, 0xffbd93f9);
-    setColor(LOG_PRIORITY_FG_ERROR, 0xfff8f8f2);
-    setColor(LOG_PRIORITY_FG_WARNING, 0xff282a36);
-    setColor(LOG_PRIORITY_FG_INFO, 0xff282a36);
-    setColor(LOG_PRIORITY_FG_DEBUG, 0xff282a36);
-    setColor(LOG_PRIORITY_FG_VERBOSE, 0xff282a36);
+    setColor(LOG_TEXT_WARNING, 0xff5eead4);
+    setColor(LOG_TEXT_INFO, 0xff14b8a6);
+    setColor(LOG_TEXT_DEBUG, 0xff99f6e4);
+    setColor(LOG_TEXT_VERBOSE, 0xff9aa8b0);
+    setColor(LOG_PRIORITY_FG_ERROR, 0xfff2f5f6);
+    setColor(LOG_PRIORITY_FG_WARNING, 0xff141a1e);
+    setColor(LOG_PRIORITY_FG_INFO, 0xff141a1e);
+    setColor(LOG_PRIORITY_FG_DEBUG, 0xff141a1e);
+    setColor(LOG_PRIORITY_FG_VERBOSE, 0xff141a1e);
     setColor(LOG_PRIORITY_BG_ERROR, 0xffff5555);
-    setColor(LOG_PRIORITY_BG_WARNING, 0xfff1fa8c);
-    setColor(LOG_PRIORITY_BG_INFO, 0xff50fa7b);
-    setColor(LOG_PRIORITY_BG_DEBUG, 0xff8be9fd);
-    setColor(LOG_PRIORITY_BG_VERBOSE, 0xffbd93f9);
+    setColor(LOG_PRIORITY_BG_WARNING, 0xff5eead4);
+    setColor(LOG_PRIORITY_BG_INFO, 0xff14b8a6);
+    setColor(LOG_PRIORITY_BG_DEBUG, 0xff99f6e4);
+    setColor(LOG_PRIORITY_BG_VERBOSE, 0xff9aa8b0);
 
-    setColor(TODO_COMMENT, 0xfff1fa8c);
+    setColor(TODO_COMMENT, 0xff5eead4);
     setColor(FIXME_COMMENT, 0xffff5555);
-    setColor(COMMENT, 0xff6272a4);
+    setColor(COMMENT, 0xff6e7d86);
 
     // Those changes reflect the changes of nullij editor fork.
     // TEXT_INLAY_HINT_FOREGROUND and TEXT_INLAY_HINT_BACKGROUND were not set before,
     // causing the folding '...' inlay hint to render with black text (the light-theme
-    // fallback from EditorColorScheme). Set them explicitly for the Dracula dark theme.
-    setColor(TEXT_INLAY_HINT_FOREGROUND, 0xfff8f8f2);
-    setColor(TEXT_INLAY_HINT_BACKGROUND, 0x40bd93f9);
+    // fallback from EditorColorScheme). Set them explicitly for the Gray Glass Teal dark theme.
+    setColor(TEXT_INLAY_HINT_FOREGROUND, 0xfff2f5f6);
+    setColor(TEXT_INLAY_HINT_BACKGROUND, 0x4014b8a6);
   }
 
   @Override

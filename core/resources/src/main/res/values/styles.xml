@@ -54,15 +54,25 @@
     <item name="android:textAlignment">center</item>
   </style>
 
+  <!-- gaynly-style subtext: small (11sp) and light, never bold -->
   <style name="TextAppearance.AndroidIDE.BodySmall" parent="TextAppearance.Material3.BodySmall">
-    <item name="android:textColor">@color/material_on_background_disabled</item>
+    <item name="android:textSize">11sp</item>
+    <item name="android:textStyle">normal</item>
+    <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+  </style>
+
+  <!-- gaynly-style title: 13sp semibold, not heavy bold -->
+  <style name="TextAppearance.AndroidIDE.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+    <item name="android:textSize">13sp</item>
+    <item name="android:textStyle">normal</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
   </style>
 
   <style name="AppTheme.Splash" parent="Theme.SplashScreen">
     <item name="windowSplashScreenBackground">@color/splash_bg</item>
     <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_animated</item>
     <item name="windowSplashScreenAnimationDuration">200</item>
-    <item name="postSplashScreenTheme">@style/Theme.AndroidIDE</item>XZ
+    <item name="postSplashScreenTheme">@style/Theme.AndroidIDE</item>
   </style>
 
   <style name="AppTheme.SwitchPreference" parent="Preference.SwitchPreference.Material">
