@@ -45,7 +45,7 @@ class GitClientAction(context: Context, override val order: Int) :
   override val fragmentClass: KClass<out Fragment> = GitClientFragment::class
 
   init {
-    label = context.getString(R.string.sidebar_git_title)
+    label = "Repository"
     icon = ContextCompat.getDrawable(context, R.drawable.ic_git)
     iconRes = R.drawable.ic_git
   }

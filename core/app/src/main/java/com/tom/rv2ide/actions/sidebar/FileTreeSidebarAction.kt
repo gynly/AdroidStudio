@@ -39,6 +39,7 @@ class FileTreeSidebarAction(context: Context, override val order: Int) : Abstrac
   override val fragmentClass: KClass<out Fragment> = FileTreeFragment::class
 
   init {
+    label = "Files"
     icon = ContextCompat.getDrawable(context, R.drawable.ic_folder)
     iconRes = R.drawable.ic_folder
   }

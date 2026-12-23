@@ -17,7 +17,10 @@ import com.tom.rv2ide.actions.ActionItem
 import com.tom.rv2ide.actions.ActionsRegistry
 import com.tom.rv2ide.actions.SidebarActionItem
 import com.tom.rv2ide.actions.internal.DefaultActionsRegistry
+import com.tom.rv2ide.actions.sidebar.AccountSidebarAction
 import com.tom.rv2ide.actions.sidebar.AIAgentSidebarAction
+import com.tom.rv2ide.actions.sidebar.NavigationSidebarAction
+import com.tom.rv2ide.actions.sidebar.SearchSidebarAction
 import com.tom.rv2ide.actions.sidebar.AssetStudioSidebarAction
 import com.tom.rv2ide.actions.sidebar.BuildVariantsSidebarAction
 import com.tom.rv2ide.actions.sidebar.CloseProjectSidebarAction
@@ -40,9 +43,13 @@ internal object EditorSidebarActions {
     var order = -1
 
     @Suppress("KotlinConstantConditions")
+    // Spck drawer order: Navigation, Files, Search, Repository, Account
+    registry.registerAction(NavigationSidebarAction(context, ++order))
     registry.registerAction(FileTreeSidebarAction(context, ++order))
-    registry.registerAction(BuildVariantsSidebarAction(context, ++order))
+    registry.registerAction(SearchSidebarAction(context, ++order))
     registry.registerAction(GitClientAction(context, ++order))
+    registry.registerAction(AccountSidebarAction(context, ++order))
+    registry.registerAction(BuildVariantsSidebarAction(context, ++order))
     registry.registerAction(AIAgentSidebarAction(context, ++order))
     registry.registerAction(AssetStudioSidebarAction(context, ++order))
     registry.registerAction(SubModuleSidebarAction(context, ++order))
@@ -181,7 +188,7 @@ internal object EditorSidebarActions {
     navigationRecycler.adapter = adapter
     adapter.submitList(navigationItems)
 
-    val firstItem = navigationItems.first()
+    val firstItem = navigationItems.firstOrNull { it.id == FileTreeSidebarAction.ID } ?: navigationItems.first()
     val firstFragment = fragmentCache.getOrPut(firstItem.id) {
       firstItem.action.fragmentClass?.java?.newInstance() 
           ?: throw IllegalStateException("First action must have a fragment")
