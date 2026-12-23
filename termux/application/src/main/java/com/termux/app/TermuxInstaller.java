@@ -168,7 +168,7 @@ public final class TermuxInstaller {
                                     // absolute symlink targets to our prefix.
                                     String oldPath = parts[0]
                                         .replace("/data/data/com.tom.rv2ide/files/usr", TERMUX_PREFIX_DIR_PATH)
-                                        .replace("com.tom.rv2ide", "com.gynly.androidstudio");
+                                        .replace("com.tom.rv2ide", "com.tom.rv2ide");
                                     String newPath = TERMUX_STAGING_PREFIX_DIR_PATH + "/" + parts[1];
                                     symlinks.add(Pair.create(oldPath, newPath));
 
