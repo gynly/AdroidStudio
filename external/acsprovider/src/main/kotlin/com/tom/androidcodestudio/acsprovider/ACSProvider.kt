@@ -47,6 +47,11 @@ class ACSProvider(
 ) {
 
   private val logger = LoggerFactory.getLogger(ACSProvider::class.java)
+
+  private companion object {
+    const val MAX_DOWNLOAD_ATTEMPTS = 4
+    const val RETRY_BASE_DELAY_MS = 2000L
+  }
   private val gson = Gson()
 
   private val client: OkHttpClient =
@@ -82,22 +87,30 @@ class ACSProvider(
           logger.info("Downloading JSON from: {}", url)
         }
 
-        val request = Request.Builder().url(url).get().build()
-
-        client.newCall(request).execute().use { response ->
-          if (!response.isSuccessful) {
-            throw IOException("Failed to download JSON from: $url. HTTP ${response.code}")
+        var lastError: Exception? = null
+        for (attempt in 1..MAX_DOWNLOAD_ATTEMPTS) {
+          try {
+            val request = Request.Builder().url(url).get().build()
+            return@withContext client.newCall(request).execute().use { response ->
+              if (!response.isSuccessful) {
+                throw IOException("Failed to download JSON from: $url. HTTP ${response.code}")
+              }
+              val body =
+                  response.body?.string()
+                      ?: throw IOException("Downloaded JSON content is empty")
+              if (body.isEmpty()) {
+                throw IOException("Downloaded JSON content is empty")
+              }
+              body
+            }
+          } catch (e: Exception) {
+            lastError = e
+            if (attempt < MAX_DOWNLOAD_ATTEMPTS) {
+              Thread.sleep(RETRY_BASE_DELAY_MS shl (attempt - 1))
+            }
           }
-
-          val body =
-              response.body?.string() ?: throw IOException("Downloaded JSON content is empty")
-
-          if (body.isEmpty()) {
-            throw IOException("Downloaded JSON content is empty")
-          }
-
-          body
         }
+        throw lastError ?: IOException("Failed to download JSON from: $url")
       }
 
   /** Parse JSON and find package entry matching criteria */
@@ -224,61 +237,119 @@ class ACSProvider(
         }
       }
 
-  /** Download file from URL with progress tracking */
+  /**
+   * Download file from URL with progress tracking.
+   *
+   * Fresh-install reliability: downloads go to a `.part` file first, resume
+   * with an HTTP Range request when a partial file exists, and retry with
+   * backoff on network errors instead of deleting everything and failing.
+   * The partial file is kept between attempts (and between app runs), so a
+   * dropped connection never restarts a large package from zero.
+   */
   suspend fun downloadFile(
       url: String,
       outputFile: File,
       callback: DownloadCallback? = null,
   ): Boolean =
       withContext(Dispatchers.IO) {
-        try {
-          logger.info("Downloading: {}", url)
-          logger.info("Output: {}", outputFile.absolutePath)
+        // Already fully downloaded earlier: nothing to do.
+        if (outputFile.exists() && outputFile.length() > 0) {
+          callback?.onComplete(outputFile)
+          return@withContext true
+        }
 
-          val request = Request.Builder().url(url).get().build()
+        val partFile = File(outputFile.parentFile, outputFile.name + ".part")
+        var lastError: Exception? = null
 
-          client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-              throw IOException("Failed to download file. HTTP ${response.code}")
-            }
-
-            val body = response.body ?: throw IOException("Response body is null")
-            val contentLength = body.contentLength()
-
-            FileOutputStream(outputFile).use { output ->
-              val buffer = ByteArray(8192)
-              var bytesRead: Int
-              var totalBytesRead: Long = 0
-
-              body.byteStream().use { input ->
-                while (input.read(buffer).also { bytesRead = it } != -1) {
-                  output.write(buffer, 0, bytesRead)
-                  totalBytesRead += bytesRead
-
-                  if (contentLength > 0) {
-                    val percentage = ((totalBytesRead * 100) / contentLength).toInt()
-                    callback?.onProgress(totalBytesRead, contentLength, percentage)
-                  }
-                }
-              }
-            }
-
-            if (!outputFile.exists() || outputFile.length() == 0L) {
-              outputFile.delete()
+        for (attempt in 1..MAX_DOWNLOAD_ATTEMPTS) {
+          try {
+            downloadOnce(url, partFile, callback)
+            if (!partFile.exists() || partFile.length() == 0L) {
               throw IOException("Downloaded file is empty or does not exist")
             }
-
+            // Atomic-ish finish: only a complete file gets the real name.
+            if (outputFile.exists()) outputFile.delete()
+            if (!partFile.renameTo(outputFile)) {
+              partFile.copyTo(outputFile, overwrite = true)
+              partFile.delete()
+            }
             callback?.onComplete(outputFile)
-            true
+            return@withContext true
+          } catch (e: Exception) {
+            lastError = e
+            logger.warn(
+                "Download attempt {}/{} failed for {}: {}",
+                attempt,
+                MAX_DOWNLOAD_ATTEMPTS,
+                url,
+                e.message,
+            )
+            if (attempt < MAX_DOWNLOAD_ATTEMPTS) {
+              // Backoff: 2s, 4s, 8s... partial file is kept for resume.
+              Thread.sleep(RETRY_BASE_DELAY_MS shl (attempt - 1))
+            }
           }
-        } catch (e: Exception) {
-          callback?.onError(e)
-          if (outputFile.exists()) {
-            outputFile.delete()
-          }
-          throw e
         }
+
+        val error = lastError ?: IOException("Download failed: $url")
+        callback?.onError(error)
+        // Keep the .part file so the next try resumes instead of restarting.
+        throw error
       }
+
+  /** One download attempt, resuming from the partial file when possible. */
+  private fun downloadOnce(url: String, partFile: File, callback: DownloadCallback?) {
+    val existingBytes = if (partFile.exists()) partFile.length() else 0L
+    val requestBuilder = Request.Builder().url(url).get()
+    if (existingBytes > 0) {
+      requestBuilder.header("Range", "bytes=$existingBytes-")
+      logger.info("Resuming download at {} bytes: {}", existingBytes, url)
+    } else {
+      logger.info("Downloading: {}", url)
+    }
+
+    client.newCall(requestBuilder.build()).execute().use { response ->
+      // 416 = range not satisfiable: partial is stale/complete-sized; restart clean.
+      if (response.code == 416) {
+        partFile.delete()
+        throw IOException("Partial download invalid, restarting from scratch")
+      }
+      if (!response.isSuccessful) {
+        throw IOException("Failed to download file. HTTP ${response.code}")
+      }
+
+      val body = response.body ?: throw IOException("Response body is null")
+      // Server ignored Range (200 instead of 206): start over, don't append.
+      val append = existingBytes > 0 && response.code == 206
+      val alreadyHave = if (append) existingBytes else 0L
+      val remaining = body.contentLength()
+      val totalLength = if (remaining > 0) alreadyHave + remaining else -1L
+
+      FileOutputStream(partFile, append).use { output ->
+        val buffer = ByteArray(64 * 1024)
+        var bytesRead: Int
+        var totalBytesRead = alreadyHave
+
+        body.byteStream().use { input ->
+          while (input.read(buffer).also { bytesRead = it } != -1) {
+            output.write(buffer, 0, bytesRead)
+            totalBytesRead += bytesRead
+
+            if (totalLength > 0) {
+              val percentage = ((totalBytesRead * 100) / totalLength).toInt()
+              callback?.onProgress(totalBytesRead, totalLength, percentage)
+            }
+          }
+        }
+        output.flush()
+      }
+
+      if (totalLength > 0 && partFile.length() < totalLength) {
+        throw IOException(
+            "Download incomplete: ${partFile.length()} of $totalLength bytes, will resume")
+      }
+    }
+  }
 
   /** Download package based on config */
   suspend fun downloadPackage(config: ACSConfig, callback: DownloadCallback? = null): File =
@@ -312,8 +383,16 @@ class ACSProvider(
           if (HashUtils.verifySHA256(outputFile, entry.sha256)) {
             logger.info("SHA256 verification: PASSED")
           } else {
+            // Corrupted download: discard and retry once from scratch
+            // instead of failing the whole fresh-install setup.
+            logger.warn("SHA256 verification FAILED, re-downloading once")
             outputFile.delete()
-            throw IOException("SHA256 verification: FAILED. Downloaded file may be corrupted")
+            downloadFile(entry.url, outputFile, callback)
+            if (!HashUtils.verifySHA256(outputFile, entry.sha256)) {
+              outputFile.delete()
+              throw IOException("SHA256 verification: FAILED. Downloaded file may be corrupted")
+            }
+            logger.info("SHA256 verification: PASSED after re-download")
           }
         } else {
           logger.warn("No SHA256 checksum available for verification")
