@@ -4,7 +4,25 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:elevation="2dp"
+        >
 
+        <!-- Horizontal RecyclerView for navigation items -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/navigation_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:paddingHorizontal="2dp"
+            android:clipToPadding="false" />
+
+    </LinearLayout>
+
+</LinearLayout>
     <LinearLayout
         android:id="@+id/sidebarContainer"
         android:layout_width="match_parent"
@@ -53,22 +71,3 @@
 
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/navigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:elevation="2dp"
-        >
-
-        <!-- Horizontal RecyclerView for navigation items -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/navigation_recycler"
-            android:layout_width="match_parent"
-            android:layout_height="72dp"
-            android:paddingHorizontal="2dp"
-            android:clipToPadding="false" />
-
-    </LinearLayout>
-
-</LinearLayout>
