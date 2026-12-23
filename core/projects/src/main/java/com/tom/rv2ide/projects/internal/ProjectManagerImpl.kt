@@ -78,6 +78,55 @@ class ProjectManagerImpl : IProjectManager, EventReceiver {
   var projectInitialized: Boolean = false
   var cachedInitResult: InitializeResult? = null
 
+  // Fingerprint of the build files at the time of the last successful
+  // initialization, plus the project it belongs to. When a project is
+  // reopened and its build files are unchanged, the cached result and
+  // workspace can be reused instead of re-running the full Gradle sync
+  // and indexing every time.
+  var cachedBuildFingerprint: String? = null
+  var cachedProjectPath: String? = null
+
+  /**
+   * Cheap fingerprint of everything that affects project sync: settings and
+   * build scripts, gradle.properties, the version catalog and the wrapper
+   * properties. Uses path + size + last-modified, so it is fast even for
+   * large projects and never reads file contents.
+   */
+  fun buildFilesFingerprint(): String {
+    val root = _projectDir ?: return ""
+    val names =
+        setOf(
+            "settings.gradle",
+            "settings.gradle.kts",
+            "build.gradle",
+            "build.gradle.kts",
+            "gradle.properties",
+            "libs.versions.toml",
+            "gradle-wrapper.properties",
+        )
+    val skipDirs = setOf(".git", ".gradle", "build", ".idea", "node_modules")
+    val entries = mutableListOf<String>()
+    root.walkTopDown()
+        .onEnter { dir -> dir == root || dir.name !in skipDirs }
+        .forEach { file ->
+          if (file.isFile && file.name in names) {
+            entries.add(
+                file.relativeTo(root).path + ":" + file.length() + ":" + file.lastModified()
+            )
+          }
+        }
+    return entries.sorted().joinToString("|").hashCode().toString()
+  }
+
+  /** True when the cached initialization can be reused for the open project. */
+  fun hasUsableCache(): Boolean {
+    val dir = _projectDir ?: return false
+    return cachedInitResult != null &&
+        cachedProjectPath == dir.absolutePath &&
+        cachedBuildFingerprint != null &&
+        cachedBuildFingerprint == buildFilesFingerprint()
+  }
+
   override val projectDir: File
     get() = checkNotNull(_projectDir) { "Cannot get project directory. Path has not been set." }
 
@@ -136,11 +185,21 @@ class ProjectManagerImpl : IProjectManager, EventReceiver {
   override fun destroy() {
     log.info("Destroying project manager")
 
+    // Keep the workspace and cached initialization result so reopening the
+    // same project (with unchanged build files) is fast instead of
+    // re-running the full sync and indexing. hasUsableCache() guards reuse:
+    // a different project or changed build files forces a fresh sync.
+    this._projectDir = null
+    this.projectInitialized = false
+  }
+
+  /** Drop the cached workspace/result, e.g. when switching projects. */
+  fun clearCache() {
     this._workspace?.setVariantSelections(emptyMap())
     this._workspace = null
-
-    this._projectDir = null
     this.cachedInitResult = null
+    this.cachedBuildFingerprint = null
+    this.cachedProjectPath = null
     this.projectInitialized = false
   }
 

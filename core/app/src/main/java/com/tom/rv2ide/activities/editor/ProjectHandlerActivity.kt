@@ -158,7 +158,10 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     outState.apply {
-      putBoolean(STATE_KEY_SHOULD_INITIALIZE, !editorViewModel.isInitializing)
+      // Only re-initialize after restore if initialization was in progress;
+      // a finished project must reuse its cached result (this was inverted,
+      // forcing a full re-sync on every restore).
+      putBoolean(STATE_KEY_SHOULD_INITIALIZE, editorViewModel.isInitializing)
       putBoolean(STATE_KEY_FROM_SAVED_INSTANACE, true)
     }
   }
@@ -234,7 +237,7 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
   }
 
   fun notifySyncNeeded() {
-    notifySyncNeeded { initializeProject() }
+    notifySyncNeeded { initializeProject(forceSync = true) }
   }
 
   private fun notifySyncNeeded(onConfirm: () -> Unit) {
@@ -301,7 +304,10 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
    * @param buildVariantsProvider A function which returns the map of project paths to the selected
    *   build variants. This function is called asynchronously.
    */
-  fun initializeProject(buildVariantsProvider: () -> Map<String, String>) {
+  fun initializeProject(
+      forceSync: Boolean = false,
+      buildVariantsProvider: () -> Map<String, String>,
+  ) {
     executeWithProgress { progress ->
       executeAsyncProvideError(buildVariantsProvider::invoke) { result, error ->
         com.tom.rv2ide.tasks.runOnUiThread { progress.dismiss() }
@@ -313,12 +319,12 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
           return@executeAsyncProvideError
         }
 
-        com.tom.rv2ide.tasks.runOnUiThread { initializeProject(result) }
+        com.tom.rv2ide.tasks.runOnUiThread { initializeProject(result, forceSync) }
       }
     }
   }
 
-  fun initializeProject() {
+  fun initializeProject(forceSync: Boolean = false) {
     val currentVariants = buildVariantsViewModel._buildVariants.value
 
     // no information about the build variants is available
@@ -327,7 +333,7 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
       log.debug(
           "No variant selection information available. Default build variants will be selected."
       )
-      initializeProject(emptyMap())
+      initializeProject(emptyMap(), forceSync)
       return
     }
 
@@ -337,7 +343,7 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
     if (buildVariantsViewModel.updatedBuildVariants.isNotEmpty()) {
       val newSelections = currentVariants.toMutableMap()
       newSelections.putAll(buildVariantsViewModel.updatedBuildVariants)
-      initializeProject {
+      initializeProject(forceSync = true) {
         newSelections.mapToSelectedVariants().also {
           log.debug("Initializing project with new build variant selections: {}", it)
         }
@@ -348,7 +354,7 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
     // variant selection information is available but no variant selections have been updated
     // the user might be trying to sync the project from options menu
     // initialize the project with the existing selected variants
-    initializeProject {
+    initializeProject(forceSync) {
       log.debug("Re-initializing project with existing build variant selections")
       currentVariants.mapToSelectedVariants()
     }
@@ -359,7 +365,7 @@ abstract class ProjectHandlerActivity : BaseEditorActivity() {
    *
    * @param buildVariants A map of project paths to the selected build variants.
    */
-fun initializeProject(buildVariants: Map<String, String>) {
+fun initializeProject(buildVariants: Map<String, String>, forceSync: Boolean = false) {
     val manager = ProjectManagerImpl.getInstance()
     val projectDir = manager.projectDir
     if (!projectDir.exists()) {
@@ -378,9 +384,12 @@ fun initializeProject(buildVariants: Map<String, String>) {
     }
 
     val initialized = manager.projectInitialized && manager.cachedInitResult != null
-    log.debug("Is project initialized: {}", initialized)
+    // Reuse the previous sync when reopening the same project with
+    // unchanged build files. Explicit sync (forceSync) always re-runs.
+    val canReuseCache = !forceSync && manager.hasUsableCache()
+    log.debug("Is project initialized: {}, canReuseCache: {}", initialized, canReuseCache)
 
-    if (isFromSavedInstance && initialized && !shouldInitialize) {
+    if (isFromSavedInstance && initialized && !shouldInitialize && !forceSync) {
       log.debug("Skipping init process because initialized && !wasInitializing")
       return
     }
@@ -399,7 +408,7 @@ fun initializeProject(buildVariants: Map<String, String>) {
     }
 
     this.initializingFuture =
-        if (shouldInitialize || (!isFromSavedInstance && !initialized)) {
+        if (!canReuseCache && (forceSync || shouldInitialize || !initialized)) {
           log.debug("Sending init request to tooling server..")
           buildService.initializeProject(createProjectInitParams(projectDir, buildVariants))
         } else {
@@ -515,12 +524,16 @@ fun initializeProject(buildVariants: Map<String, String>) {
 
   protected open fun onProjectInitialized(result: InitializeResult) {
     val manager = ProjectManagerImpl.getInstance()
-    if (isFromSavedInstance && manager.projectInitialized && result == manager.cachedInitResult) {
-      log.debug("Not setting up project as this a configuration change")
+    if (result == manager.cachedInitResult && manager.getWorkspace() != null) {
+      // Cached sync reused: workspace and indexing are already done.
+      log.debug("Reusing cached project setup; skipping sync and indexing")
+      ThreadUtils.runOnUiThread { postProjectInit(true, null) }
       return
     }
 
     manager.cachedInitResult = result
+    manager.cachedProjectPath = manager.projectDir.absolutePath
+    manager.cachedBuildFingerprint = manager.buildFilesFingerprint()
     editorActivityScope.launch(Dispatchers.IO) {
       try {
         manager.setupProject()

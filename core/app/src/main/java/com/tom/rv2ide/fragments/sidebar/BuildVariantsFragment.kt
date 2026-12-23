@@ -81,7 +81,7 @@ class BuildVariantsFragment :
             )
         }
         
-        activity.initializeProject()
+        activity.initializeProject(forceSync = true)
     }
 
     binding.discard.setOnClickListener {
