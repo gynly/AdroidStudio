@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # AndroidStudio idesetup - our own replacement (old binary had old package baked in)
-PREFIX="${PREFIX:-/data/data/com.gynly.androidstudio/files/usr}"
-HOME_DIR="${HOME:-/data/data/com.gynly.androidstudio/files/home}"
+PREFIX="${PREFIX:-/data/data/com.tom.rv2ide/files/usr}"
+HOME_DIR="${HOME:-/data/data/com.tom.rv2ide/files/home}"
 export PATH="$PREFIX/bin:/system/bin:$PATH"
 export LD_LIBRARY_PATH="$PREFIX/lib:$LD_LIBRARY_PATH"
 SDK=""; JDK="21"; NDK="0"; GIT=0; SSH=0; INSTALL_DIR="$HOME_DIR"
