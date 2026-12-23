@@ -67,7 +67,9 @@ android {
   namespace = BuildConfig.packageName
 
   defaultConfig {
-    applicationId = BuildConfig.packageName
+    // AndroidStudio identity: installs side-by-side with the original app.
+    // Internal namespace/package stays com.tom.rv2ide for now.
+    applicationId = "com.gynly.androidstudio"
     vectorDrawables.useSupportLibrary = true
   }
   

@@ -43,7 +43,7 @@ class TomIDEUpdater(private val context: Context) {
   companion object {
     private const val TAG = "TomIDEUpdater"
     private const val UPDATE_JSON_URL =
-        "https://raw.githubusercontent.com/AndroidCSOfficial/android-code-studio/refs/heads/dev/updater.json"
+        "https://raw.githubusercontent.com/gynly/AdroidStudio/refs/heads/dev/updater.json"
     private const val DOWNLOAD_NOTIFICATION_ID = 1001
   }
 
@@ -104,14 +104,23 @@ class TomIDEUpdater(private val context: Context) {
       val jsonObject = JSONObject(jsonString)
       val variantsJson = jsonObject.getJSONObject("variants")
       val variants = mutableMapOf<String, ArchVariant>()
+      val baseUrl = jsonObject.optString("baseUrl")
 
       for (key in variantsJson.keys()) {
         val variantJson = variantsJson.getJSONObject(key)
+        val versionName = variantJson.getString("versionName")
+        // Substitute {baseUrl} / {versionName} placeholders (previously
+        // never substituted, so the download URL was always invalid).
+        val apkUrl =
+            variantJson
+                .getString("apkUrl")
+                .replace("{baseUrl}", baseUrl.replace("{versionName}", versionName))
+                .replace("{versionName}", versionName)
         variants[key] =
             ArchVariant(
                 versionCode = variantJson.getInt("versionCode"),
-                versionName = variantJson.getString("versionName"),
-                apkUrl = variantJson.getString("apkUrl"),
+                versionName = versionName,
+                apkUrl = apkUrl,
             )
       }
 
