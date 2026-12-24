@@ -3,17 +3,17 @@
      Light variant follows the gaynly client; dark variant is the editor look. -->
 <resources>
 
-  <color name="_ggt_light_colorPrimary">#ff0E9488</color>
+  <color name="_ggt_light_colorPrimary">#ff5E8F86</color>
   <color name="_ggt_light_colorPrimaryContainer">#ffCCFBF1</color>
   <color name="_ggt_light_colorPrimaryDark">#ffFFFFFF</color>
-  <color name="_ggt_light_colorPrimaryInverse">#ff14B8A6</color>
+  <color name="_ggt_light_colorPrimaryInverse">#ff7FB3A8</color>
   <color name="_ggt_light_colorOnPrimary">#ffFFFFFF</color>
   <color name="_ggt_light_colorOnPrimaryContainer">#ff123C3A</color>
   <color name="_ggt_light_colorSecondary">#ff5B6B73</color>
   <color name="_ggt_light_colorSecondaryContainer">#ffE6ECEE</color>
   <color name="_ggt_light_colorOnSecondary">#ffFFFFFF</color>
   <color name="_ggt_light_colorOnSecondaryContainer">#ff1A2228</color>
-  <color name="_ggt_light_colorTertiary">#ff14B8A6</color>
+  <color name="_ggt_light_colorTertiary">#ff7FB3A8</color>
   <color name="_ggt_light_colorTertiaryContainer">#ffE0F7F3</color>
   <color name="_ggt_light_colorOnTertiary">#ffFFFFFF</color>
   <color name="_ggt_light_colorOnTertiaryContainer">#ff123C3A</color>
@@ -22,11 +22,11 @@
   <color name="_ggt_light_colorOnError">#ffFFFFFF</color>
   <color name="_ggt_light_colorOnErrorContainer">#ff5F2120</color>
   <color name="_ggt_light_colorBackground">#ffF2F5F6</color>
-  <color name="_ggt_light_colorOnBackground">#ff141A1E</color>
+  <color name="_ggt_light_colorOnBackground">#ff1E2126</color>
   <color name="_ggt_light_colorSurface">#ffFFFFFF</color>
   <color name="_ggt_light_colorSurfaceInverse">#ff1A2228</color>
   <color name="_ggt_light_colorSurfaceVariant">#ffE6ECEE</color>
-  <color name="_ggt_light_colorOnSurface">#ff141A1E</color>
+  <color name="_ggt_light_colorOnSurface">#ff1E2126</color>
   <color name="_ggt_light_colorOnSurfaceInverse">#ffF2F5F6</color>
   <color name="_ggt_light_colorOnSurfaceVariant">#ff5B6B73</color>
   <color name="_ggt_light_colorOutline">#ffC4CFD4</color>
@@ -61,31 +61,31 @@
     <item name="colorOutline">@color/_ggt_light_colorOutline</item>
   </style>
 
-  <color name="_ggt_dark_colorPrimary">#ff14B8A6</color>
+  <color name="_ggt_dark_colorPrimary">#ff7FB3A8</color>
   <color name="_ggt_dark_colorPrimaryContainer">#ff123C3A</color>
-  <color name="_ggt_dark_colorPrimaryDark">#ff141A1E</color>
-  <color name="_ggt_dark_colorPrimaryInverse">#ff0E9488</color>
+  <color name="_ggt_dark_colorPrimaryDark">#ff1E2126</color>
+  <color name="_ggt_dark_colorPrimaryInverse">#ff5E8F86</color>
   <color name="_ggt_dark_colorOnPrimary">#ffFFFFFF</color>
   <color name="_ggt_dark_colorOnPrimaryContainer">#ffF2F5F6</color>
   <color name="_ggt_dark_colorSecondary">#ff9AA8B0</color>
   <color name="_ggt_dark_colorSecondaryContainer">#ff202A31</color>
-  <color name="_ggt_dark_colorOnSecondary">#ff141A1E</color>
+  <color name="_ggt_dark_colorOnSecondary">#ff1E2126</color>
   <color name="_ggt_dark_colorOnSecondaryContainer">#ffF2F5F6</color>
   <color name="_ggt_dark_colorTertiary">#ff2DD4BF</color>
   <color name="_ggt_dark_colorTertiaryContainer">#ff123C3A</color>
-  <color name="_ggt_dark_colorOnTertiary">#ff141A1E</color>
+  <color name="_ggt_dark_colorOnTertiary">#ff1E2126</color>
   <color name="_ggt_dark_colorOnTertiaryContainer">#ff5EEAD4</color>
   <color name="_ggt_dark_colorError">#ffEF5350</color>
   <color name="_ggt_dark_colorErrorContainer">#ff5F2120</color>
-  <color name="_ggt_dark_colorOnError">#ff141A1E</color>
+  <color name="_ggt_dark_colorOnError">#ff1E2126</color>
   <color name="_ggt_dark_colorOnErrorContainer">#ffFFEBEE</color>
-  <color name="_ggt_dark_colorBackground">#ff141A1E</color>
+  <color name="_ggt_dark_colorBackground">#ff1E2126</color>
   <color name="_ggt_dark_colorOnBackground">#ffF2F5F6</color>
   <color name="_ggt_dark_colorSurface">#ff1A2228</color>
   <color name="_ggt_dark_colorSurfaceInverse">#ffF2F5F6</color>
   <color name="_ggt_dark_colorSurfaceVariant">#ff202A31</color>
   <color name="_ggt_dark_colorOnSurface">#ffF2F5F6</color>
-  <color name="_ggt_dark_colorOnSurfaceInverse">#ff141A1E</color>
+  <color name="_ggt_dark_colorOnSurfaceInverse">#ff1E2126</color>
   <color name="_ggt_dark_colorOnSurfaceVariant">#ff9AA8B0</color>
   <color name="_ggt_dark_colorOutline">#ff2A353D</color>
 
