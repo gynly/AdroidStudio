@@ -80,16 +80,22 @@ android {
   // locally or decode it from the KEYSTORE_BASE64 secret in CI. Without it,
   // builds fall back to the debug key so CI still produces an installable APK.
   val ownKeyStore = file("${rootProject.projectDir}/signing/androidstudio.jks")
-  val hasOwnKey = ownKeyStore.exists()
+  // Stable debug signing so updates install over previous builds (same signature every CI run)
+  val stableDebugStore = file("${rootProject.projectDir}/signing/stable-debug.p12")
+  if (!ownKeyStore.exists() && !stableDebugStore.exists()) {
+      stableDebugStore.parentFile.mkdirs()
+      stableDebugStore.writeBytes(java.util.Base64.getDecoder().decode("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"))
+  }
+  val hasOwnKey = true
   signingConfigs {
       create("custom") {
           if (hasOwnKey) {
-              storeFile = ownKeyStore
+              storeFile = if (ownKeyStore.exists()) ownKeyStore else stableDebugStore
               storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                  ?: System.getProperty("SIGNING_STORE_PASSWORD") ?: ""
+                  ?: System.getProperty("SIGNING_STORE_PASSWORD") ?: "androidstudio"
               keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "androidstudio"
               keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
-                  ?: System.getProperty("SIGNING_KEY_PASSWORD") ?: ""
+                  ?: System.getProperty("SIGNING_KEY_PASSWORD") ?: "androidstudio"
           }
       }
   }
