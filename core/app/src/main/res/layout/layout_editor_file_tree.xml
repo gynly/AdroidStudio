@@ -71,7 +71,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="New File"
+            android:text="＋ New File"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="13sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -79,7 +81,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="New Folder"
+            android:text="□＋ New Folder"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="13sp" />
     </LinearLayout>
 
