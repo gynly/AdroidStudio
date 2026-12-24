@@ -1,28 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- AndroidStudio Logo 1: white code brackets </> (teal squircle background) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:pathData="M42,36 L26,54 L42,72"
-        android:strokeWidth="7"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M66,36 L82,54 L66,72"
-        android:strokeWidth="7"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#00000000" />
-    <path
-        android:pathData="M60,32 L48,76"
-        android:strokeWidth="7"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:fillColor="#00000000" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#FFFFFF" android:pathData="M116,96 L256,176 L396,96 L360,300 L256,416 L152,300 Z"/>
+    <path android:fillColor="#141A1E" android:pathData="M196,234 m-16,0 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0"/>
+    <path android:fillColor="#141A1E" android:pathData="M316,234 m-16,0 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0"/>
+    <path android:fillColor="#14B8A6" android:pathData="M256,300 L232,340 L280,340 Z"/>
 </vector>
