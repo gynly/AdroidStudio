@@ -1,4 +1,3 @@
-import java.util.Base64
 /*
  *  This file is part of AndroidIDE.
  *
@@ -19,6 +18,7 @@ import java.util.Base64
 @file:Suppress("UnstableApiUsage")
 
 import com.tom.rv2ide.build.config.BuildConfig
+import java.util.Base64
 import com.tom.rv2ide.desugaring.utils.JavaIOReplacements.applyJavaIOReplacements
 import com.tom.rv2ide.plugins.AndroidIDEAssetsPlugin
 import java.util.Properties
