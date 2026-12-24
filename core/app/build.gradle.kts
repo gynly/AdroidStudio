@@ -92,11 +92,9 @@ android {
       create("custom") {
           if (hasOwnKey) {
               storeFile = if (ownKeyStore.exists()) ownKeyStore else stableDebugStore
-              storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                  ?: System.getProperty("SIGNING_STORE_PASSWORD") ?: "androidstudio"
+              storePassword = System.getenv("SIGNING_STORE_PASSWORD")?.takeIf { it.isNotEmpty() } ?: "androidstudio"
               keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "androidstudio"
-              keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
-                  ?: System.getProperty("SIGNING_KEY_PASSWORD") ?: "androidstudio"
+              keyPassword = System.getenv("SIGNING_KEY_PASSWORD")?.takeIf { it.isNotEmpty() } ?: "androidstudio"
           }
       }
   }
